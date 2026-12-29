@@ -1,4 +1,4 @@
-const integrity='sha256-a1K1Sa762gmzps4NdNjmD5md6EO9pAsz5ySrExsxIBk=';
+const integrity='sha256-uMWyrLwbpKkRkHYRN0N2cDZeMegHivWbjfC2cDBhb0c=';
 // 只接管本游戏的入口。缓存完整且校验通过的版本，不拦截同一域名下的其他网站。
 const home = self.registration.scope;
 const cacheName = 'wanyao-laixi-home';
