@@ -6,8 +6,48 @@
   <meta name="theme-color" content="#0c3032">
   <title>万妖来袭</title>
   <meta property="og:title" content="万妖来袭">
+</head>
+<body>
+<script>
+// 放在首个大资源之前，处理只收到部分 HTML、浏览器也不触发 load 的情况。
+(() => {
+  const key = 'wanyao-retried';
+  const panel = document.createElement('div');
+  panel.style.cssText = 'position:fixed;inset:0;z-index:99;display:grid;place-content:center;justify-items:center;gap:20px;background:radial-gradient(ellipse at center,#195844,#061d25);color:#ffe09a;font:16px system-ui';
+  panel.innerHTML = '<b style="font:900 36px KaiTi,serif;letter-spacing:.12em">万妖来袭</b><span>正在载入游戏…</span><button hidden style="font-size:17px;color:#ffeda8;padding:9px 30px;border:1px solid #e6b863;border-radius:24px;background:#125747">重新加载</button>';
+  const hint = panel.querySelector('span');
+  const retry = panel.querySelector('button');
+  retry.onclick = () => location.reload();
+  let last = 0;
+  function check() {
+    if (document.querySelector('#start')?.onclick) {
+      panel.remove();
+      try { sessionStorage.removeItem(key) } catch {}
+      return;
+    }
+    if (!panel.isConnected) document.body.append(panel);
+    const size = document.head.innerHTML.length + (document.body?.innerHTML.length || 0);
+    if (size === last && !document.hidden) {
+      try {
+        if (navigator.onLine && !sessionStorage.getItem(key)) {
+          sessionStorage.setItem(key,'1');
+          location.reload();
+          return;
+        }
+      } catch {}
+      hint.textContent = '加载中断，请检查网络后重试';
+      retry.hidden = false;
+    }
+    last = size;
+    timer = setTimeout(check,10000);
+  }
+  let timer = setTimeout(check,900);
+  document.addEventListener('DOMContentLoaded',()=>{ clearTimeout(timer); check() },{once:true});
+})();
+
+</script>
   <link rel="icon" href="data:image/webp;base64,UklGRmYHAABXRUJQVlA4WAoAAAAQAAAANQAANQAAQUxQSOQCAAABoHPb1rHtFb+v+7pjlbatyrZt27bNyqptp7Jt23Y+JBf2vk9x+4mICUBPVwKYa8vT7/ro35jStJ/fufvsDWcDUDqMWQJ+m1u+MzOrRFZW/+rG9QH44QqHOY9938xSiIn1nGJIZvbiXnOgKAYqgf2/Nksxs2cKyeybfYByCOcx36NmIXHQFMweWQyl6+Uc9v/VYuLgKdqfO8K5Hs7hLLPIUYPZ+UDRyTlcaTFx5BTtJsB18bjaYuboOdh1cK6txHEWMycx2HnwLR5bKWVOZA62M8qGAnP/USV2V5v6MOnvBVHUPG62wImN9kCDx4ZMnOBoO8IDwCsWJ+sdwHlsbZH9RVIDMdmu8AUe6SbVJFLSQNFeA7DglCp3UBNVZ139mLUmcKpFdlONkljXEMGuBV7uRklq4nDZvpx1oX+r3IckNQpztcYOlkhSUk0iSdWbmiV1CnbUBRZqrWJjL/W7+VaLUhc1kCKpwaI996KlYUipAyV2zvbtN5ZZV0N3SU2q9/j7jyZ1UgtJSiJ7sZry1wBqqauhv6Z+1zT4QNn+fsnSMGpiiyhJHT6/0+JEkOwS7bGLLNTUq13iAMGu3MlibVh1kEixPdo+i/6rPAolSrXOcQU8ZnGwuprZOdnzwFGjqJXdg50KLDpFeQx2znVmTV0KHndbHK5zJlNKMTHanfAeG1ZpIkjmhsw14VHgfottksZojHYPPFBghZBzC8fLOa6IAkCJyyy0jR/sEpQA4FC8aVESSWkkRXsecDV4LP+vcsPoqZqyGDyaS2yulDmBKXMrlGgvcYylJI2VaHugRFePk62KHDmaHYQS3Qts87cFaoT8v/2+CUr0LbHCB5bTcJH23tIo0b/EzDebxTRMjBYunRklhvTAOk+Y5ZB65BRo9vhqgMewzgO7v2JmjDHlTOYUQ5SZnt8GKB0G9w5Y/aoPstWryurh1fNWBZzHqB5Aueqh1z79+e9T/vnpzfuu2HNZAM6jL1ZQOCBcBAAAUBAAnQEqNgA2AAMAUCWwAuzNskzOJO+RoNtNz12nOb0PPrOWeDhkz6Rkl208MaVhjQvI39cl7RvAK8L8OJSSOOPmgQn3+vAXKb0OVIwE0kRKiRLXtMHLp+fv1+PKULqVbODT5k0Pfh0hLxR4eeYP121bFNdBxhuNxE+hP6c4VD1DT/GslzzuzsDnIAD+93fl9AeogM/lOEv0sctNQXFUcPNXEhLXsgegOm25wtBZ6eOW/nB4CMVAsSSqqEcyQthNwZg5KCFmEKQMmvrGEnztXy+9Jn1jgS9Xdz4NMpAPHD2Shj3aHo93DNftcMWTe2ztU/StofbPXyHga+P3H3v5U5JCtPjW8UlRxJWwaNxdvDKo3xf6mT13ic1kKZPrTZJsMNS847RHUxXaaWuR5M1z6ow3qqBuDWgaTwOj9W8SvR3NWzZYs2myQqHBaRGABvppEEK95BI6xUT0uNylTdpONqm/XmiFS/Vql75dqc15CCp2faP6E9n/eMYU1Y//4oemVL+v4U7d9W28Jr3DRZM8HESH5g6UAxD3xHhgCKX+Ff1qzafHuhcZG8gXN4hM6G0PTVNdUr+71VnwQwuslYCjUVlCAMAKqX3W3W6kh5nhcivhcXVi7EKqgsw7Iiswh+qDkVEzF0PIgfX5REd37e/B0ANSp+qTfgkt/5Y9C5TNNsomIo8qSyqhc1NkBaKFzwbTAk4yOwv1dsVSdmXaT8eaBjNBtpn1qv2l/Bj82Hi3eX7GvpoV9SUC+J6LbOG22M5yf8U/4zhiLPz6c/zBxc743HCdToh5XBdxd9MQXG7E2px+8mjQUYBcM+Rf5ul1JyB/DCi0msXq+pEQwkbLxGLwPzwgbH5gS576zVDnHBCa9s7AowPnB5EhHkmx5L9IRJhIFvjoBGYWPkhfeKMoS0M+j7kPITkeE6q1Uf+xy2d01+XHA5qIbKzSFKOO4ZIc7KBp5PaxE6vdRAqszlg6gPrGI4WBzHbbYt+PLTde+pnb6FXJ31p8UexxqutyMpdQnQL7TwsKe1MpMGHDlPpRUgM0cFAPzZnvS0XZNXCOkVrB4gmg6ylRlzu8hqinAYCq/OC6tgr8UCdcTRQYQxGQuoQLzettPZs4tKdMwxAW5fE1zI/nu0q3fLssIBX6SYQrCGaZToGlG0sgD1CUgf1vkGtLJxZ3yPsrkq+THCoh9LTCnsWrB9spxE07B2hZ7BUIX5Z8qhrRDzwb4UyqSet1pl7EyDN/ot7U/FEFjzMcfnDEQXA+cqVpgR5CCjjsbTz2fMXtiucskm7CBvM+zLvGxaK2UrdjXMZAvTwfclRzuK/hX6Ar8M9iC7XAYQb3708RGDXk/8V1xWv3cn0YjHmKJfdHFM1yP8CxuwofiamzlDCwTJVADU9Ub0LBjmnfKha0URmigaP2JjF5NwY2kkdt4lk1Cp90JlDmccq9C0lDdxff0ohz+aPTCoMhDCdAgkIoGKqPWs/xXd/3Hn58kgAA">
-  <style>* { box-sizing: border-box }
+<style>* { box-sizing: border-box }
 [hidden] { display:none !important }
 :root {
   --paper: #fff3c7;
@@ -379,8 +419,6 @@ footer {display:flex;align-items:center;gap:2cqw;bottom:0;height:12cqw;padding:0
   * {animation:none!important}
 }
 </style>
-</head>
-<body>
   <main aria-label="万妖来袭">
     <div id="map">
       <div class="bar map-heading">
